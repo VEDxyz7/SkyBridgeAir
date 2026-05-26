@@ -1,0 +1,199 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  USER
+  ADMIN
+}
+
+enum CabinClass {
+  ECONOMY
+  PREMIUM_ECONOMY
+  BUSINESS
+  FIRST
+}
+
+enum FlightStatus {
+  SCHEDULED
+  DELAYED
+  CANCELLED
+}
+
+enum SeatStatus {
+  AVAILABLE
+  LOCKED
+  BOOKED
+}
+
+enum ReservationStatus {
+  CONFIRMED
+  CANCELLED
+}
+
+model User {
+  id           String         @id @default(cuid())
+  email        String         @unique
+  passwordHash String
+  name         String
+  role         Role           @default(USER)
+  loyaltyTier  String         @default("Explorer")
+  points       Int            @default(0)
+  reservations Reservation[]
+  savedFlights SavedFlight[]
+  priceAlerts  PriceAlert[]
+  createdAt    DateTime       @default(now())
+  updatedAt    DateTime       @updatedAt
+}
+
+model Airport {
+  id        String   @id @default(cuid())
+  code      String   @unique
+  city      String
+  name      String
+  country   String
+  outgoing  Flight[] @relation("OriginFlights")
+  incoming  Flight[] @relation("DestinationFlights")
+}
+
+model Airline {
+  id         String   @id @default(cuid())
+  name       String
+  code       String   @unique
+  brandColor String
+  flights    Flight[]
+}
+
+model Aircraft {
+  id       String   @id @default(cuid())
+  model    String
+  layout   Json
+  flights  Flight[]
+}
+
+model Flight {
+  id              String        @id @default(cuid())
+  flightNo        String        @unique
+  airlineId       String
+  airline         Airline       @relation(fields: [airlineId], references: [id])
+  originId        String
+  origin          Airport       @relation("OriginFlights", fields: [originId], references: [id])
+  destinationId   String
+  destination     Airport       @relation("DestinationFlights", fields: [destinationId], references: [id])
+  aircraftId      String
+  aircraft        Aircraft      @relation(fields: [aircraftId], references: [id])
+  departureTime   DateTime
+  arrivalTime     DateTime
+  durationMinutes Int
+  stops           Int           @default(0)
+  layovers        String[]
+  basePrice       Int
+  currentPrice    Int
+  refundable      Boolean       @default(false)
+  cabinClass      CabinClass
+  status          FlightStatus  @default(SCHEDULED)
+  seats           Seat[]
+  reservations    Reservation[]
+  savedFlights    SavedFlight[]
+  priceAlerts     PriceAlert[]
+  priceHistory    PriceHistory[]
+  version         Int           @default(1)
+  createdAt       DateTime      @default(now())
+  updatedAt       DateTime      @updatedAt
+
+  @@index([originId, destinationId, departureTime])
+  @@index([currentPrice])
+}
+
+model Seat {
+  id          String     @id @default(cuid())
+  flightId    String
+  flight      Flight     @relation(fields: [flightId], references: [id])
+  label       String
+  row         Int
+  column      String
+  cabinClass  CabinClass
+  price       Int
+  status      SeatStatus @default(AVAILABLE)
+  lockedBy    String?
+  lockedUntil DateTime?
+  reservation Reservation? @relation(fields: [reservationId], references: [id])
+  reservationId String?
+
+  @@unique([flightId, label])
+  @@index([flightId, status])
+}
+
+model Reservation {
+  id           String            @id @default(cuid())
+  pnr          String            @unique
+  userId       String
+  user         User              @relation(fields: [userId], references: [id])
+  flightId     String
+  flight       Flight            @relation(fields: [flightId], references: [id])
+  seats        Seat[]
+  passengers   Json
+  totalAmount  Int
+  status       ReservationStatus @default(CONFIRMED)
+  payment      Payment?
+  qrPayload    String
+  createdAt    DateTime          @default(now())
+  updatedAt    DateTime          @updatedAt
+}
+
+model Payment {
+  id            String      @id @default(cuid())
+  reservationId String      @unique
+  reservation   Reservation @relation(fields: [reservationId], references: [id])
+  provider      String      @default("MockPay")
+  amount        Int
+  status        String      @default("CAPTURED")
+  createdAt     DateTime    @default(now())
+}
+
+model Notification {
+  id        String   @id @default(cuid())
+  userId    String
+  title     String
+  body      String
+  read      Boolean  @default(false)
+  createdAt DateTime @default(now())
+}
+
+model SavedFlight {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id])
+  flightId  String
+  flight    Flight   @relation(fields: [flightId], references: [id])
+  createdAt DateTime @default(now())
+
+  @@unique([userId, flightId])
+}
+
+model PriceAlert {
+  id          String   @id @default(cuid())
+  userId      String
+  user        User     @relation(fields: [userId], references: [id])
+  flightId    String?
+  flight      Flight?  @relation(fields: [flightId], references: [id])
+  route       String
+  threshold   Int
+  active      Boolean  @default(true)
+  createdAt   DateTime @default(now())
+}
+
+model PriceHistory {
+  id        String   @id @default(cuid())
+  flightId  String
+  flight    Flight   @relation(fields: [flightId], references: [id])
+  price     Int
+  date      DateTime @default(now())
+
+  @@index([flightId, date])
+}

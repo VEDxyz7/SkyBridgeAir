@@ -1,0 +1,32 @@
+{
+  "name": "skybridge-air",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Production-grade airline reservation and flight discovery platform inspired by Skyscanner, Google Flights, and premium airline workflows.",
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "dev": "concurrently -n frontend,backend -c cyan,magenta \"npm run dev -w @skybridge/frontend\" \"npm run dev -w @skybridge/backend\"",
+    "build": "npm run build -w @skybridge/types && npm run build -w @skybridge/ui && npm run build -w @skybridge/backend && npm run build -w @skybridge/frontend",
+    "typecheck": "npm run build -w @skybridge/types && npm run build -w @skybridge/ui && npm run typecheck -w @skybridge/backend && npm run typecheck -w @skybridge/frontend",
+    "lint": "npm run lint -w @skybridge/frontend",
+    "prisma:generate": "npm run prisma:generate -w @skybridge/backend",
+    "prisma:migrate": "npm run prisma:migrate -w @skybridge/backend",
+    "prisma:seed": "npm run prisma:seed -w @skybridge/backend",
+    "test": "npm run typecheck && npm run build"
+  },
+  "devDependencies": {
+    "concurrently": "9.1.2",
+    "turbo": "2.5.4",
+    "typescript": "5.8.3"
+  },
+  "overrides": {
+    "postcss": "8.5.10"
+  },
+  "engines": {
+    "node": ">=20.18.0",
+    "npm": ">=10.8.0"
+  }
+}

@@ -1,0 +1,128 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --font-sans: Arial, Helvetica, sans-serif;
+  color-scheme: light;
+  --surface: rgba(255, 255, 255, 0.82);
+  --surface-strong: rgba(255, 255, 255, 0.94);
+  --line: rgba(148, 163, 184, 0.28);
+  --muted: #64748b;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background:
+    radial-gradient(circle at 12% 8%, rgba(56, 189, 248, 0.18), transparent 26rem),
+    radial-gradient(circle at 82% 18%, rgba(20, 184, 166, 0.16), transparent 24rem),
+    linear-gradient(135deg, #f8fbff 0%, #eef7f4 48%, #fff8ed 100%);
+  color: #101828;
+  font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+}
+
+button,
+input,
+select {
+  font: inherit;
+}
+
+::selection {
+  background: rgba(15, 118, 110, 0.18);
+}
+
+.glass {
+  background: var(--surface);
+  border: 1px solid rgba(255, 255, 255, 0.78);
+  box-shadow: 0 24px 80px rgba(15, 23, 42, 0.12);
+  backdrop-filter: blur(22px);
+}
+
+.premium-card {
+  background: var(--surface-strong);
+  border: 1px solid var(--line);
+  box-shadow: 0 18px 50px rgba(15, 23, 42, 0.09);
+}
+
+.button-lift {
+  transition: transform 180ms ease, box-shadow 180ms ease, background-color 180ms ease, border-color 180ms ease;
+}
+
+.button-lift:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 16px 36px rgba(15, 23, 42, 0.14);
+}
+
+.card-lift {
+  transition: transform 220ms ease, box-shadow 220ms ease, border-color 220ms ease;
+}
+
+.card-lift:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 28px 70px rgba(15, 23, 42, 0.14);
+  border-color: rgba(15, 118, 110, 0.24);
+}
+
+.shimmer {
+  position: relative;
+  overflow: hidden;
+}
+
+.shimmer::after {
+  animation: shimmer 1.35s infinite;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.75), transparent);
+  content: "";
+  inset: 0;
+  position: absolute;
+  transform: translateX(-100%);
+}
+
+.hero-sky {
+  background:
+    linear-gradient(120deg, rgba(8, 47, 73, 0.86), rgba(15, 118, 110, 0.64) 48%, rgba(245, 158, 11, 0.3)),
+    url("/hero-sky.svg");
+  background-size: cover;
+  background-position: center;
+}
+
+.route-line {
+  background: linear-gradient(90deg, #0f766e 0%, #94a3b8 50%, #f59e0b 100%);
+}
+
+@keyframes shimmer {
+  100% {
+    transform: translateX(100%);
+  }
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+    --surface: rgba(15, 23, 42, 0.72);
+    --surface-strong: rgba(15, 23, 42, 0.88);
+    --line: rgba(148, 163, 184, 0.22);
+    --muted: #94a3b8;
+  }
+
+  body {
+    background:
+      radial-gradient(circle at 12% 8%, rgba(14, 165, 233, 0.18), transparent 26rem),
+      radial-gradient(circle at 82% 18%, rgba(45, 212, 191, 0.13), transparent 24rem),
+      linear-gradient(135deg, #020617 0%, #0f172a 52%, #111827 100%);
+    color: #e5edf7;
+  }
+
+  .premium-card,
+  .glass {
+    border-color: rgba(148, 163, 184, 0.22);
+  }
+}

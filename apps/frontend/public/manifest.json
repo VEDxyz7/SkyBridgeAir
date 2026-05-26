@@ -1,0 +1,9 @@
+{
+  "name": "SkyBridge Air",
+  "short_name": "SkyBridge",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#f7fbff",
+  "theme_color": "#0f766e",
+  "icons": []
+}
